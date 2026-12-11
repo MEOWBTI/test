@@ -674,7 +674,9 @@ function cardText(ctx,value,x,y,size,weight,color,align='center',maxWidth){ctx.f
 function wrapCardText(ctx,value,maxWidth,size,weight){ctx.font=weight+' '+size+'px '+SAVE_FONT;const lines=[];let line='';for(const ch of value){if(line&&ctx.measureText(line+ch).width>maxWidth){lines.push(line);line=ch;}else line+=ch;}if(line)lines.push(line);return lines;}
 function drawContained(ctx,img,x,y,w,h){if(!img.naturalWidth||!img.naturalHeight)return;const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
 function drawStar(ctx,x,y,r,color){ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x+r*.18,y-r*.18,x+r,y);ctx.quadraticCurveTo(x+r*.18,y+r*.18,x,y+r);ctx.quadraticCurveTo(x-r*.18,y+r*.18,x-r,y);ctx.quadraticCurveTo(x-r*.18,y-r*.18,x,y-r);ctx.fillStyle=color;ctx.fill();}
-function renderMeowResultImage(){
+const MEOW_POSTER_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeCAIAAADdBSngAAAD1klEQVR42u3dQY7bMBBFwSjI/a/sHMAbgujfTYtV68QzHj+QaEmWns/n8wfO89efAGmCNJEmSBNpgjRBmkgTpIk0QZogTaQJ0kSaIE2kCdIEaSJNkCbShBn/ql7oeZ7Bt/H9bfrv32fvG/d7r7Pyv/b+Yns/ffazsGpiQwdpIk2QJnRO6LlJrXMC3ZusZ2f2t34WVk1s6CBNpAnSxISekztrXDV9r/ys3GTdeV/92c/CqokNHaSJNEGaMDuhz+o8Z52bmu95Op5VE2mCNJEmSBMT+s1O+475accQrJogTaQJ0kSa8I4JvfP8b+569apX3pu+q+6Ad/65eKsm0gRpIk2QJib0KrPnf6vu+bbyLvam5tzvc9pnYdXEhg7SRJogTVgZ3d76vebT7ov+i/dpt2qCNJEmSBNpQqPhc+i588idzxerehedd60//4iBVRMbOkgTaYI0ucxz2pOyc2eoT5tSZ3/nquMeueMMVk1s6CBNpAnS5DJl59Bnv0O9d2e2qju37/3Oe3P97DXtnd9nt2piQwdpIk2QJpd5Zq8Gr/pfndNl5xPZOs+h5z5TqyY2dJAm0gRpwoIfeB5659XXuTPmuXk8d63C9yt3nsG3amJDB2kiTZAml3lmz1B3no+u0nk/t6q/c9W76LxHn1UTGzpIE2mCNLlM8Bx61fRdNY9X3XE9N6VW/TXe8RR1qyY2dJAm0gRpcpnhe7l3fjM9d937aXeSXzF7JYBVExs6SBNpgjShc0LPzchV8+bsE9s7p/jZYxFWTWzoIE2kCdKEBcGr3Gcn2dkjD7m/WO6nzz7HzaqJDR2kiTRBmpjQO+fxvalw78nmuWvj944YdHrHdfhWTWzoIE2kCdLkMsPfQ89NoLkpdfYu6J1HJ/bel6vcsaGDNEGaSBNmJ/Tc5Jh7jlvnO6068pDTedc+qyY2dJAm0gRpQm5CP+6NNc7RVb9hbrKumrXdKQ6kiTRBmkgTYoLfQ+/UOV1WvU7u+oHOK/OtmtjQQZogTaQJp03oexNo7mhA7qevnIuvuuZ/9nlns1fdWzWxoYM0kSZIExN6TudV5ad9E3zldWaftpa7G79VExs6SBNpgjThtAm9U9X93mf/TdV77zxiYNXEhg7SBGkiTTChJybQ3CTbee/03PPQPW0NGzpIE6SJNOEXJ/RfvG981XXvnfepq/osZp+0btXEhg7SRJogTUzoVc6/u3vuXcy+971Zu+qIgXPo2NBBmiBNpAl7A+hbn4eOVROkiTRBmiBNpAnSRJogTZAm0gRpIk2QJtIEaYI0kSZIE2mCNEGaSBO2/AcZUS/m8vbwJwAAAABJRU5ErkJggg==';
+function loadMeowPosterQR(){return new Promise((resolve,reject)=>{const qr=new Image();qr.onload=()=>resolve(qr);qr.onerror=()=>reject(Error('QR image unavailable'));qr.src=MEOW_POSTER_QR;});}
+function renderMeowResultImage(qr){
   const img=$('resultIcon');if(!img.complete||!img.naturalWidth)throw Error('Image not ready');
   const id=$('resultId').textContent,name=$('resultName').textContent,quote=$('resultQuote').textContent,cat=$('characterName').textContent,serial=$('serial').textContent;
   if(!id||!name)throw Error('No result');
@@ -683,10 +685,10 @@ function renderMeowResultImage(){
   const bg=c.createLinearGradient(0,0,1080,1440);bg.addColorStop(0,'#fffaf0');bg.addColorStop(.5,'#f5edf5');bg.addColorStop(1,'#f3f4e5');c.fillStyle=bg;c.fillRect(0,0,1080,1440);
   const logo=document.querySelector('.brand .official-logo');if(logo&&logo.complete&&logo.naturalWidth)drawContained(c,logo,375,36,330,106);
   cardText(c,'YOUR LUCKY M(EOW)BTI',540,168,25,700,'#79688b');cardText(c,'你的专属好运喵格是',540,218,39,750,'#51406d');
-  c.save();c.shadowColor='#60476b24';c.shadowBlur=24;c.shadowOffsetY=12;roundedPath(c,64,267,952,1060,55);c.fillStyle='#fffdf7';c.fill();c.restore();
-  c.save();roundedPath(c,64,267,952,1060,55);c.clip();const fill=c.createLinearGradient(100,300,920,1330);fill.addColorStop(0,'#fffdf8');fill.addColorStop(.43,'#fffaf3');fill.addColorStop(1,'#fff6ee');c.fillStyle=fill;c.fillRect(64,267,952,1060);
-  const wash=c.createLinearGradient(110,630,920,1280);wash.addColorStop(0,'#ffffff00');wash.addColorStop(1,accent+'55');c.fillStyle=wash;c.fillRect(64,267,952,1060);c.restore();
-  c.lineWidth=2.5;c.strokeStyle='#c6af91';roundedPath(c,64,267,952,1060,55);c.stroke();c.lineWidth=1.5;c.strokeStyle='#d8c4a5';roundedPath(c,82,285,916,1024,42);c.stroke();
+  c.save();c.shadowColor='#60476b24';c.shadowBlur=24;c.shadowOffsetY=12;roundedPath(c,64,267,952,988,55);c.fillStyle='#fffdf7';c.fill();c.restore();
+  c.save();roundedPath(c,64,267,952,988,55);c.clip();const fill=c.createLinearGradient(100,300,920,1330);fill.addColorStop(0,'#fffdf8');fill.addColorStop(.43,'#fffaf3');fill.addColorStop(1,'#fff6ee');c.fillStyle=fill;c.fillRect(64,267,952,988);
+  const wash=c.createLinearGradient(110,630,920,1280);wash.addColorStop(0,'#ffffff00');wash.addColorStop(1,accent+'55');c.fillStyle=wash;c.fillRect(64,267,952,988);c.restore();
+  c.lineWidth=2.5;c.strokeStyle='#c6af91';roundedPath(c,64,267,952,988,55);c.stroke();c.lineWidth=1.5;c.strokeStyle='#d8c4a5';roundedPath(c,82,285,916,952,42);c.stroke();
   cardText(c,'WISH STUDIO · 喵格档案',111,324,24,750,'#746046','left',590);cardText(c,serial,969,324,24,750,'#746046','right',240);
   c.strokeStyle='#d8c4a5';c.beginPath();c.moveTo(110,365);c.lineTo(970,365);c.stroke();
   cardText(c,id,543,487,152,950,accent,'center',780);cardText(c,id,540,480,152,950,'#51406d','center',780);
@@ -694,11 +696,15 @@ function renderMeowResultImage(){
   const lines=wrapCardText(c,quote,790,43,700);const lineHeight=59;const quoteY=682-(lines.length-1)*lineHeight/2;lines.forEach((line,i)=>cardText(c,line,540,quoteY+i*lineHeight,43,700,'#3f3549'));
   c.lineWidth=2;c.strokeStyle='#d0b88f';c.beginPath();c.moveTo(142,785);c.lineTo(509,785);c.moveTo(571,785);c.lineTo(938,785);c.stroke();drawStar(c,540,785,13,'#b18c55');
   cardText(c,'你的心愿委托官',540,830,30,700,'#74604e');drawStar(c,325,830,9,'#b18c55');drawStar(c,755,830,9,'#b18c55');
-  drawStar(c,203,963,17,'#b18c55');drawStar(c,860,1087,13,accent);drawStar(c,130,442,12,'#c6a679');drawStar(c,951,551,11,accent);
-  c.save();c.shadowColor='#51406d22';c.shadowBlur=14;c.shadowOffsetY=8;drawContained(c,img,230,856,620,313);c.restore();
-  cardText(c,cat,540,1202,37,750,'#625346');
-  c.strokeStyle='#d0b88f';c.beginPath();c.moveTo(82,1240);c.lineTo(998,1240);c.stroke();cardText(c,'WISH STUDIO · 心愿事务所',540,1282,25,550,'#79674d');
-  cardText(c,'把属于你的好运带回家 ♡',540,1372,28,550,'#746487');
+  drawStar(c,203,963,17,'#b18c55');drawStar(c,895,908,13,accent);drawStar(c,130,442,12,'#c6a679');drawStar(c,951,551,11,accent);
+  c.save();c.shadowColor='#51406d22';c.shadowBlur=14;c.shadowOffsetY=8;drawContained(c,img,230,852,620,280);c.restore();
+  cardText(c,cat,540,1157,37,750,'#625346');
+  c.strokeStyle='#d0b88f';c.beginPath();c.moveTo(82,1182);c.lineTo(998,1182);c.stroke();cardText(c,'WISH STUDIO · 心愿事务所',540,1218,25,550,'#79674d');
+  // Quiet editorial footer: the scan mark sits outside the collectible card.
+  if(!qr||!qr.naturalWidth)throw Error('QR not ready');
+  cardText(c,'把属于你的好运带回家 ♡',110,1320,29,650,'#746487','left',700);
+  cardText(c,'扫码测测你的 M(EOW)BTI',110,1365,24,500,'#86758f','left',700);
+  c.save();c.imageSmoothingEnabled=false;c.drawImage(qr,850,1275,148,148);c.restore();
   return canvas.toDataURL('image/png');
 }
 let savingMeow=false;
@@ -715,7 +721,9 @@ async function saveMeowResult(){
     const img=$('resultIcon');
     if(!img.complete&&typeof img.decode==='function')await img.decode();
     if(active!=='result')return;
-    const data=renderMeowResultImage();
+    const qr=await loadMeowPosterQR();
+    if(active!=='result')return;
+    const data=renderMeowResultImage(qr);
     if(!data.startsWith('data:image/png;base64,')||data.length<100)throw Error('Image unavailable');
     const preview=$('savePreview');preview.src=data;
     if(typeof preview.decode==='function')await preview.decode();
